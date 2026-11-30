@@ -1,6 +1,8 @@
-import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ProjectsService } from './projects.service.js';
+import { UserIdGuard } from '../common/guards/user-id/user-id.guard.js';
 
+@UseGuards(UserIdGuard)
 @Controller('projects')
 export class ProjectsController {
     constructor(private readonly projectsService: ProjectsService) {}

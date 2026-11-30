@@ -1,6 +1,8 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, UseGuards } from '@nestjs/common';
 import { TodosService } from './todos.service.js';
+import { UserIdGuard } from '../common/guards/user-id/user-id.guard.js';
 
+@UseGuards(UserIdGuard)
 @Controller('todos')
 export class TodoController {
     constructor(private readonly todosService: TodosService) {}
