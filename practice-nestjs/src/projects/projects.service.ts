@@ -29,4 +29,8 @@ export class ProjectsService {
 
         return project;
     }
+
+    findAll(): Project[] {
+        return [...this.projects.values()];
+    }
 }
