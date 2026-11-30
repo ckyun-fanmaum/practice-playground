@@ -51,6 +51,6 @@ export class ProjectsService {
     remove(id: string) {
         const project: Project = this.findOne(id);
 
-        this.projects.delete(project.id);
+        this.projects.delete(id);
     }
 }
