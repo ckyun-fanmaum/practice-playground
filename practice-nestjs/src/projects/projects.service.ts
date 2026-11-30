@@ -44,7 +44,13 @@ export class ProjectsService {
         if (input.description !== undefined) {
             project.description = input.description;
         }
-        
+
         return project;
+    }
+
+    remove(id: string) {
+        const project: Project = this.findOne(id);
+
+        this.projects.delete(project.id);
     }
 }
