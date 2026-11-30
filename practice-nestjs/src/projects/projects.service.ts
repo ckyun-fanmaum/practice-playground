@@ -33,4 +33,18 @@ export class ProjectsService {
     findAll(): Project[] {
         return [...this.projects.values()];
     }
+
+    update(id: string, input: { name?: string; description?: string | null }): Project {
+        const project: Project = this.findOne(id);
+
+        if (input.name !== undefined) {
+            project.name = input.name;
+        }
+
+        if (input.description !== undefined) {
+            project.description = input.description;
+        }
+        
+        return project;
+    }
 }
