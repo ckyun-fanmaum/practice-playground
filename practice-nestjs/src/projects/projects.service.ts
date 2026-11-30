@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { Project } from './projects.type.js';
 
 @Injectable()
@@ -16,6 +16,16 @@ export class ProjectsService {
         };
 
         this.projects.set(project.id, project);
+
+        return project;
+    }
+
+    findOne(id: string): Project {
+        const project: Project | undefined = this.projects.get(id);
+
+        if (project === undefined) {
+            throw new NotFoundException("project not found");
+        }
 
         return project;
     }
