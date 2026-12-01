@@ -1,11 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Todo } from './todos.type.js';
 import { ProjectsService } from '../projects/projects.service.js';
+import { TODOS_STORE } from './todos.tokens.js';
 
 @Injectable()
 export class TodosService {
-    constructor(private readonly projectsService: ProjectsService) {}
-    private readonly todos = new Map<string, Todo>();
+    constructor(
+        @Inject(TODOS_STORE) private readonly todos: Map<string, Todo>,
+        private readonly projectsService: ProjectsService
+    ) {}
     private nextId = 1;
 
     create(input: {projectId: string; title: string; description?: string; assigneeId: string;}): Todo {

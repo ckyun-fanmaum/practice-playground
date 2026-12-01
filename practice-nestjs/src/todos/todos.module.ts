@@ -4,10 +4,19 @@ import { TodosService } from './todos.service.js';
 import { ProjectsModule } from '../projects/projects.module.js';
 import { TodoController } from './todo.controller.js';
 import { UserIdGuard } from '../common/guards/user-id/user-id.guard.js';
+import { TODOS_STORE } from './todos.tokens.js';
+import { Todo } from './todos.type.js';
 
 @Module({
   imports: [ProjectsModule],
   controllers: [TodosController, TodoController],
-  providers: [TodosService, UserIdGuard]
+  providers: [
+    TodosService, 
+    UserIdGuard,
+    {
+      provide: TODOS_STORE,
+      useValue: new Map<string, Todo>()
+    }
+  ]
 })
 export class TodosModule {}
