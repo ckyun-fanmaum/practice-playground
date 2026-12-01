@@ -1,4 +1,5 @@
 import { Field, ID, ObjectType } from "@nestjs/graphql";
+import { TodoModel } from "../todos/todos.model.js";
 
 @ObjectType()
 export class ProjectModel {
@@ -16,4 +17,7 @@ export class ProjectModel {
 
     @Field()
     createdAt: Date;
+
+    @Field(() => [TodoModel])
+    todos: TodoModel[];
 }
