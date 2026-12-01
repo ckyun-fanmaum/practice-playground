@@ -1,10 +1,15 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Project } from './projects.type.js';
 import { PROJECTS_STORE } from './projects.tokens.js';
+import { TodosService } from '../todos/todos.service.js';
+import { Todo } from '../todos/todos.type.js';
 
 @Injectable()
 export class ProjectsService {
-    constructor(@Inject(PROJECTS_STORE) private readonly projects: Map<string, Project>) {}
+    constructor(
+        @Inject(PROJECTS_STORE) private readonly projects: Map<string, Project>,
+        private readonly todosService: TodosService
+    ) {}
     private nextId = 1;
 
     create(input: { name: string; description?: string; ownerId: string }): Project {
@@ -50,7 +55,11 @@ export class ProjectsService {
     }
 
     remove(id: string) {
-        const project: Project = this.findOne(id);
+        const todos: Todo[] = this.todosService.findByProject(id);
+
+        todos.forEach((todo) => {
+            this.todosService.remove(todo.id);
+        });
 
         this.projects.delete(id);
     }
