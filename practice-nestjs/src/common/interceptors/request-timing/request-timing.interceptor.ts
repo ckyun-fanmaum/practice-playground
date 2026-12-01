@@ -1,6 +1,6 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import { Request } from 'express';
-import { Observable, tap } from 'rxjs';
+import { catchError, Observable, tap, throwError } from 'rxjs';
 
 @Injectable()
 export class RequestTimingInterceptor implements NestInterceptor {
@@ -15,6 +15,11 @@ export class RequestTimingInterceptor implements NestInterceptor {
 
         console.log("[Interceptor 1]");
         console.log(`${request.method} ${request.originalUrl} ${currentTime} ${elapsedTime}ms`);
+      }),
+
+      catchError((error: unknown) => {
+        console.error(`${request.method} ${request.originalUrl}`, error);
+        return throwError(() => error);
       }),
     );
   }
