@@ -1,16 +1,21 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, UseGuards } from '@nestjs/common';
 import { TodosService } from './todos.service.js';
 import { UserIdGuard } from '../common/guards/user-id/user-id.guard.js';
+import { RequestScopeProbe } from '../common/providers/requst-scope-probe.service.js';
 
 @UseGuards(UserIdGuard)
 @Controller('todos')
 export class TodoController {
-    constructor(private readonly todosService: TodosService) {}
+    constructor(
+        private readonly todosService: TodosService,
+        private readonly requestScopeProbe: RequestScopeProbe,
+    ) {}
 
     @Get(':id')
     findOne(
         @Param('id') id: string,
     ) {
+        console.log(`${this.requestScopeProbe.instanceId}`);
         return this.todosService.findOne(id);
     }
 

@@ -6,6 +6,7 @@ import { TodoController } from './todo.controller.js';
 import { UserIdGuard } from '../common/guards/user-id/user-id.guard.js';
 import { TODOS_STORE } from './todos.tokens.js';
 import { Todo } from './todos.type.js';
+import { RequestScopeProbe } from '../common/providers/requst-scope-probe.service.js';
 
 @Module({
   imports: [forwardRef(() => ProjectsModule)],
@@ -16,7 +17,8 @@ import { Todo } from './todos.type.js';
     {
       provide: TODOS_STORE,
       useValue: new Map<string, Todo>()
-    }
+    },
+    RequestScopeProbe
   ],
   exports: [TodosService]
 })
