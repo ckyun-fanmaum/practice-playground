@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TodosController } from './todos.controller.js';
 import { TodosService } from './todos.service.js';
 import { ProjectsModule } from '../projects/projects.module.js';
@@ -8,7 +8,7 @@ import { TODOS_STORE } from './todos.tokens.js';
 import { Todo } from './todos.type.js';
 
 @Module({
-  imports: [ProjectsModule],
+  imports: [forwardRef(() => ProjectsModule)],
   controllers: [TodosController, TodoController],
   providers: [
     TodosService, 
@@ -17,6 +17,7 @@ import { Todo } from './todos.type.js';
       provide: TODOS_STORE,
       useValue: new Map<string, Todo>()
     }
-  ]
+  ],
+  exports: [TodosService]
 })
 export class TodosModule {}
