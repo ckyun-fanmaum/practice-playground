@@ -1,11 +1,15 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
+import { GqlContextType, GqlExecutionContext } from '@nestjs/graphql';
 import { Request } from 'express';
 import { catchError, Observable, tap, throwError } from 'rxjs';
 
 @Injectable()
 export class RequestTimingInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
-    const request = context.switchToHttp().getRequest<Request>();
+    const request = context.getType<GqlContextType>() === 'graphql' 
+    ? GqlExecutionContext.create(context).getContext<{ req: Request }>().req 
+    : context.switchToHttp().getRequest<Request>();
+    
     const startedAt = Date.now();
 
     return next.handle().pipe(

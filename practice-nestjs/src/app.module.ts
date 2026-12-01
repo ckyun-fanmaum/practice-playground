@@ -1,4 +1,4 @@
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule, Request } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ProjectsModule } from './projects/projects.module.js';
@@ -10,9 +10,20 @@ import { TodoController } from './todos/todo.controller.js';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { RequestTimingInterceptor } from './common/interceptors/request-timing/request-timing.interceptor.js';
 import { HttpExceptionFilter } from './common/filters/http-exception/http-exception.filter.js';
+import { GraphQLModule } from '@nestjs/graphql';
+import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
+import { AppResolver } from './app.resolver.js';
 
 @Module({
-  imports: [ProjectsModule, TodosModule],
+  imports: [
+    ProjectsModule, 
+    TodosModule,
+    GraphQLModule.forRoot<ApolloDriverConfig>({
+      driver: ApolloDriver,
+      autoSchemaFile: true,
+      context: ({ req, res }: { req: Request, res: Response }) => ({ req, res }),
+    })
+  ],
   controllers: [AppController],
   providers: [
     AppService, 
@@ -23,7 +34,8 @@ import { HttpExceptionFilter } from './common/filters/http-exception/http-except
     {
       provide: APP_FILTER,
       useClass: HttpExceptionFilter
-    }
+    },
+    AppResolver
   ],
 })
 export class AppModule implements NestModule {
