@@ -3,6 +3,7 @@ import { ProjectsService } from './projects.service.js';
 import { UserIdGuard } from '../common/guards/user-id/user-id.guard.js';
 import { RolesGuard } from '../common/guards/roles/roles.guard.js';
 import { Roles } from '../common/decorators/roles/roles.decorator.js';
+import { AdminOnly } from '../common/decorators/admin-only/admin-only.decorator.js';
 
 @UseGuards(UserIdGuard)
 @Controller('projects')
@@ -37,8 +38,7 @@ export class ProjectsController {
         return this.projectsService.update(id, body);
     }
 
-    @UseGuards(RolesGuard)
-    @Roles(['admin'])
+    @AdminOnly()
     @HttpCode(HttpStatus.NO_CONTENT)
     @Delete(':id')
     remove(
