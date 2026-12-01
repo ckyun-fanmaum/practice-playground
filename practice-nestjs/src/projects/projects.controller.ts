@@ -1,6 +1,8 @@
 import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { ProjectsService } from './projects.service.js';
 import { UserIdGuard } from '../common/guards/user-id/user-id.guard.js';
+import { RolesGuard } from '../common/guards/roles/roles.guard.js';
+import { Roles } from '../common/decorators/roles/roles.decorator.js';
 
 @UseGuards(UserIdGuard)
 @Controller('projects')
@@ -35,6 +37,8 @@ export class ProjectsController {
         return this.projectsService.update(id, body);
     }
 
+    @UseGuards(RolesGuard)
+    @Roles(['admin'])
     @HttpCode(HttpStatus.NO_CONTENT)
     @Delete(':id')
     remove(

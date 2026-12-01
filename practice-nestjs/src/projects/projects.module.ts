@@ -5,6 +5,7 @@ import { UserIdGuard } from '../common/guards/user-id/user-id.guard.js';
 import { PROJECTS_STORE } from './projects.tokens.js';
 import { Project } from './projects.type.js';
 import { TodosModule } from '../todos/todos.module.js';
+import { RolesGuard } from '../common/guards/roles/roles.guard.js';
 
 @Module({
   imports: [forwardRef(() => TodosModule)],
@@ -15,7 +16,8 @@ import { TodosModule } from '../todos/todos.module.js';
     {
       provide: PROJECTS_STORE,
       useValue: new Map<string, Project>(),
-    }
+    },
+    RolesGuard,
   ],
   exports: [ProjectsService],
 })
