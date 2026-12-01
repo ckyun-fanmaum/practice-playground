@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, UseGuards } from '@nestjs/common';
 import { TodosService } from './todos.service.js';
 import { UserIdGuard } from '../common/guards/user-id/user-id.guard.js';
-import { RequestScopeProbe } from '../common/providers/requst-scope-probe.service.js';
+import { RequestScopeProbe } from '../common/providers/request-scope-probe.service.js';
 
 @UseGuards(UserIdGuard)
 @Controller('todos')
