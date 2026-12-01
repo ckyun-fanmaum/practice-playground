@@ -4,13 +4,15 @@ import { PROJECTS_STORE } from './projects.tokens.js';
 import { TodosService } from '../todos/todos.service.js';
 import { Todo } from '../todos/todos.type.js';
 
+type Ref<T> = T;
+
 @Injectable()
 export class ProjectsService {
     constructor(
         @Inject(PROJECTS_STORE) 
         private readonly projects: Map<string, Project>,
         @Inject(forwardRef(() => TodosService)) 
-        private readonly todosService: TodosService
+        private readonly todosService: Ref<TodosService>
     ) {}
     private nextId = 1;
 
