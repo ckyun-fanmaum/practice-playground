@@ -7,8 +7,9 @@ import { LoggerMiddleware } from './common/middlewares/logger/logger.middleware.
 import { ProjectsController } from './projects/projects.controller.js';
 import { TodosController } from './todos/todos.controller.js';
 import { TodoController } from './todos/todo.controller.js';
-import { APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { RequestTimingInterceptor } from './common/interceptors/request-timing/request-timing.interceptor.js';
+import { HttpExceptionFilter } from './common/filters/http-exception/http-exception.filter.js';
 
 @Module({
   imports: [ProjectsModule, TodosModule],
@@ -18,6 +19,10 @@ import { RequestTimingInterceptor } from './common/interceptors/request-timing/r
     {
       provide: APP_INTERCEPTOR,
       useClass: RequestTimingInterceptor
+    },
+    {
+      provide: APP_FILTER,
+      useClass: HttpExceptionFilter
     }
   ],
 })
