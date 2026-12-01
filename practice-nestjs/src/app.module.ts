@@ -13,6 +13,7 @@ import { HttpExceptionFilter } from './common/filters/http-exception/http-except
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { AppResolver } from './app.resolver.js';
+import { MockDataSeeder } from './mock-data.seeder.js';
 
 @Module({
   imports: [
@@ -35,7 +36,8 @@ import { AppResolver } from './app.resolver.js';
       provide: APP_FILTER,
       useClass: HttpExceptionFilter
     },
-    AppResolver
+    AppResolver,
+    MockDataSeeder,
   ],
 })
 export class AppModule implements NestModule {
