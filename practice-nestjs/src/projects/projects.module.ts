@@ -2,10 +2,19 @@ import { Module } from '@nestjs/common';
 import { ProjectsService } from './projects.service.js';
 import { ProjectsController } from './projects.controller.js';
 import { UserIdGuard } from '../common/guards/user-id/user-id.guard.js';
+import { PROJECTS_STORE } from './projects.tokens.js';
+import { Project } from './projects.type.js';
 
 @Module({
   controllers: [ProjectsController],
-  providers: [ProjectsService, UserIdGuard],
+  providers: [
+    ProjectsService, 
+    UserIdGuard,
+    {
+      provide: PROJECTS_STORE,
+      useValue: new Map<string, Project>(),
+    }
+  ],
   exports: [ProjectsService],
 })
 export class ProjectsModule {}

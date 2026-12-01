@@ -1,9 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Project } from './projects.type.js';
+import { PROJECTS_STORE } from './projects.tokens.js';
 
 @Injectable()
 export class ProjectsService {
-    private readonly projects = new Map<string, Project>();
+    constructor(@Inject(PROJECTS_STORE) private readonly projects: Map<string, Project>) {}
     private nextId = 1;
 
     create(input: { name: string; description?: string; ownerId: string }): Project {
