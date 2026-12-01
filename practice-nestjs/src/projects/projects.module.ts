@@ -6,12 +6,14 @@ import { PROJECTS_STORE } from './projects.tokens.js';
 import { Project } from './projects.type.js';
 import { TodosModule } from '../todos/todos.module.js';
 import { RolesGuard } from '../common/guards/roles/roles.guard.js';
+import { ProjectResolver } from './projects.resolver.js';
 
 @Module({
   imports: [forwardRef(() => TodosModule)],
   controllers: [ProjectsController],
   providers: [
     ProjectsService, 
+    ProjectResolver,
     UserIdGuard,
     {
       provide: PROJECTS_STORE,
