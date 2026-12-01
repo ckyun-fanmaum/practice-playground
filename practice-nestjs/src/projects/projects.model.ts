@@ -10,4 +10,10 @@ export class ProjectModel {
 
     @Field({ nullable: true })
     description?: string;
+
+    @Field()
+    ownerId: string;
+
+    @Field()
+    createdAt: Date;
 }
