@@ -14,6 +14,8 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { AppResolver } from './app.resolver.js';
 import { MockDataSeeder } from './mock-data.seeder.js';
+import { PrismaService } from './prisma/prisma.service.js';
+import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
   imports: [
@@ -23,7 +25,8 @@ import { MockDataSeeder } from './mock-data.seeder.js';
       driver: ApolloDriver,
       autoSchemaFile: true,
       context: ({ req, res }: { req: Request, res: Response }) => ({ req, res }),
-    })
+    }),
+    PrismaModule
   ],
   controllers: [AppController],
   providers: [
@@ -37,7 +40,7 @@ import { MockDataSeeder } from './mock-data.seeder.js';
       useClass: HttpExceptionFilter
     },
     AppResolver,
-    MockDataSeeder,
+    MockDataSeeder
   ],
 })
 export class AppModule implements NestModule {
