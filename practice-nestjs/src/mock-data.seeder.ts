@@ -1,77 +1,54 @@
-import { Injectable, OnApplicationBootstrap } from "@nestjs/common";
-import { ProjectsService } from "./projects/projects.service.js";
-import { TodosService } from "./todos/todos.service.js";
+import { Injectable, OnApplicationBootstrap } from '@nestjs/common';
+import { PrismaService } from './prisma/prisma.service.js';
+
+const mockups = [
+  {
+    name: 'A',
+    ownerId: 'user-1',
+    assigneeId: 'some-1',
+    todos: ['a', 'a2', 'a3'],
+  },
+  { name: 'B', ownerId: 'user-2', assigneeId: 'some-2', todos: ['b', 'b2'] },
+  { name: 'C', ownerId: 'user-3', assigneeId: 'some-1', todos: ['c'] },
+];
 
 @Injectable()
 export class MockDataSeeder implements OnApplicationBootstrap {
-    constructor(
-        private readonly projectsService: ProjectsService,
-        private readonly todosService: TodosService
-    ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-    onApplicationBootstrap() {
-        if (this.projectsService.findAll().length > 0) {
-            return;
-        }
-
-        const projectA = this.projectsService.create({
-            name: 'A',
-            description: 'desc A',
-            ownerId: 'user-1',
-        });
-        
-        const projectB = this.projectsService.create({
-            name: 'B',
-            description: 'desc B',
-            ownerId: 'user-2',
-        });
-
-        const projectC = this.projectsService.create({
-            name: 'C',
-            description: 'desc C',
-            ownerId: 'user-3',
-        });
-
-        this.todosService.create({
-            projectId: projectA.id,
-            title: 'todo a',
-            description: 'desc a',
-            assigneeId: 'some-1',
-        });
-
-        this.todosService.create({
-            projectId: projectA.id,
-            title: 'todo a2',
-            description: 'desc a2',
-            assigneeId: 'some-1',
-        });
-
-                this.todosService.create({
-            projectId: projectA.id,
-            title: 'todo a3',
-            description: 'desc a3',
-            assigneeId: 'some-1',
-        });
-
-        this.todosService.create({
-            projectId: projectB.id,
-            title: 'todo b',
-            description: 'desc b',
-            assigneeId: 'some-2',
-        });
-
-        this.todosService.create({
-            projectId: projectB.id,
-            title: 'todo b2',
-            description: 'desc b',
-            assigneeId: 'some-2',
-        });
-
-        this.todosService.create({
-            projectId: projectC.id,
-            title: 'todo c',
-            description: 'desc c',
-            assigneeId: 'some-1',
-        });
+  async onApplicationBootstrap() {
+    if (process.env.RESET_MOCK_DATA !== 'true') {
+      return;
     }
+
+    const url = new URL(process.env.DATABASE_URL ?? '');
+    const local = ['localhost', '127.0.0.1'].includes(url.hostname);
+
+    if (!local || url.pathname !== '/practice_nestjs') {
+      throw new Error(
+        'mockup data reset operates only at local practice_nestjs db',
+      );
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.project.deleteMany();
+
+      for (const { name, ownerId, assigneeId, todos } of mockups) {
+        await tx.project.create({
+          data: {
+            name,
+            description: `desc ${name}`,
+            ownerId,
+            todos: {
+              create: todos.map((suffix) => ({
+                title: `todo ${suffix}`,
+                description: `desc ${suffix}`,
+                assigneeId,
+              })),
+            },
+          },
+        });
+      }
+    });
+  }
 }
