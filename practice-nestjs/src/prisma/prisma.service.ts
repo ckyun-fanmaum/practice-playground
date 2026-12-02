@@ -12,6 +12,6 @@ export class PrismaService extends PrismaClient {
       throw new Error('Please set your DATABASE_URL');
     }
 
-    super({ adapter: new PrismaPg({ connectionString }) });
+    super({ adapter: new PrismaPg({ connectionString }), log: ['query'] });
   }
 }
