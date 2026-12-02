@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { GqlContextType, GqlExecutionContext } from '@nestjs/graphql';
 import { Request } from 'express';
-import { catchError, Observable, tap, throwError } from 'rxjs';
+import { catchError, finalize, Observable, tap, throwError } from 'rxjs';
 
 @Injectable()
 export class RequestTimingInterceptor implements NestInterceptor {
@@ -23,17 +23,22 @@ export class RequestTimingInterceptor implements NestInterceptor {
         const currentTime = new Date(
           Date.now() + 9 * 60 * 60 * 1000,
         ).toISOString();
-        const elapsedTime = Date.now() - startedAt;
-
         console.log('[Interceptor 1]');
-        console.log(
-          `${request.method} ${request.originalUrl} ${currentTime} ${elapsedTime}ms`,
-        );
+        console.log(`${request.method} ${request.originalUrl} ${currentTime}`);
       }),
 
       catchError((error: unknown) => {
         console.error(`${request.method} ${request.originalUrl}`, error);
         return throwError(() => error);
+      }),
+
+      finalize(() => {
+        const currentTime = new Date(
+          Date.now() + 9 * 60 * 60 * 1000,
+        ).toISOString();
+        const elapsedTime = Date.now() - startedAt;
+
+        console.log(`elapsed: ${elapsedTime}ms`);
       }),
     );
   }
