@@ -14,7 +14,12 @@ export class TodosController {
     @Body('title', NonEmptyStringPipe) title: string,
     @Body() body: { title: string; description?: string; assigneeId: string },
   ) {
-    return this.todosService.create({ projectId, ...body, title });
+    return this.todosService.create({
+      projectId: projectId,
+      title: title,
+      description: body.description,
+      assigneeId: body.assigneeId,
+    });
   }
 
   @Get()

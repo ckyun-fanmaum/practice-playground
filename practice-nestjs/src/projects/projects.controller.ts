@@ -52,6 +52,6 @@ export class ProjectsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':id')
   remove(@Param('id') id: string) {
-    this.projectsService.remove(id);
+    return this.projectsService.remove(id);
   }
 }

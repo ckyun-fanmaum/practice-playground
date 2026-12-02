@@ -44,6 +44,6 @@ export class TodoController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':id')
   remove(@Param('id') id: string) {
-    this.todosService.remove(id);
+    return this.todosService.remove(id);
   }
 }

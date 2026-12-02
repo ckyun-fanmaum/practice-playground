@@ -1,50 +1,31 @@
-import {
-  forwardRef,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Project } from './projects.type.js';
 import { PROJECTS_STORE } from './projects.tokens.js';
-import { TodosService } from '../todos/todos.service.js';
-import { Todo } from '../todos/todos.type.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-
-type Ref<T> = T;
 
 @Injectable()
 export class ProjectsService {
-  constructor(
-    @Inject(PROJECTS_STORE)
-    private readonly projects: Map<string, Project>,
-    private readonly prisma: PrismaService,
-    @Inject(forwardRef(() => TodosService))
-    private readonly todosService: Ref<TodosService>,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
   private nextId = 1;
 
   create(input: {
     name: string;
     description?: string;
     ownerId: string;
-  }): Project {
-    const project: Project = {
-      id: String(this.nextId++),
-      name: input.name,
-      description: input.description ?? null,
-      ownerId: input.ownerId,
-      createdAt: new Date(),
-    };
-
-    this.projects.set(project.id, project);
-
-    return project;
+  }): Promise<Project> {
+    return this.prisma.project.create({
+      data: {
+        name: input.name,
+        description: input.description ?? null,
+        ownerId: input.ownerId,
+      },
+    });
   }
 
-  findOne(id: string): Project {
-    const project: Project | undefined = this.projects.get(id);
+  async findOne(id: string): Promise<Project> {
+    const project = await this.prisma.project.findUnique({ where: { id: id } });
 
-    if (project === undefined) {
+    if (!project) {
       throw new NotFoundException('project not found');
     }
 
@@ -55,30 +36,29 @@ export class ProjectsService {
     return this.prisma.project.findMany();
   }
 
-  update(
+  async update(
     id: string,
     input: { name?: string; description?: string | null },
-  ): Project {
-    const project: Project = this.findOne(id);
+  ): Promise<Project> {
+    const [project] = await this.prisma.project.updateManyAndReturn({
+      where: { id: id },
+      data: input,
+    });
 
-    if (input.name !== undefined) {
-      project.name = input.name;
-    }
-
-    if (input.description !== undefined) {
-      project.description = input.description;
+    if (!project) {
+      throw new NotFoundException('project not found');
     }
 
     return project;
   }
 
-  remove(id: string) {
-    const todos: Todo[] = this.todosService.findByProject(id);
-
-    todos.forEach((todo) => {
-      this.todosService.remove(todo.id);
+  async remove(id: string) {
+    const { count } = await this.prisma.project.deleteMany({
+      where: { id: id },
     });
 
-    this.projects.delete(id);
+    if (count === 0) {
+      throw new NotFoundException('project not found');
+    }
   }
 }
