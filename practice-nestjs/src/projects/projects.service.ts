@@ -3,6 +3,7 @@ import { Project } from './projects.type.js';
 import { PROJECTS_STORE } from './projects.tokens.js';
 import { TodosService } from '../todos/todos.service.js';
 import { Todo } from '../todos/todos.type.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 type Ref<T> = T;
 
@@ -11,6 +12,7 @@ export class ProjectsService {
     constructor(
         @Inject(PROJECTS_STORE) 
         private readonly projects: Map<string, Project>,
+        private readonly prisma: PrismaService,
         @Inject(forwardRef(() => TodosService)) 
         private readonly todosService: Ref<TodosService>
     ) {}
@@ -40,8 +42,8 @@ export class ProjectsService {
         return project;
     }
 
-    findAll(): Project[] {
-        return [...this.projects.values()];
+    findAll(): Promise<Project[]> {
+        return this.prisma.project.findMany();
     }
 
     update(id: string, input: { name?: string; description?: string | null }): Project {

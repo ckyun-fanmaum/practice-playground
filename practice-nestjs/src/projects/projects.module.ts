@@ -7,9 +7,10 @@ import { Project } from './projects.type.js';
 import { TodosModule } from '../todos/todos.module.js';
 import { RolesGuard } from '../common/guards/roles/roles.guard.js';
 import { ProjectResolver } from './projects.resolver.js';
+import { PrismaModule } from '../prisma/prisma.module.js';
 
 @Module({
-  imports: [forwardRef(() => TodosModule)],
+  imports: [forwardRef(() => TodosModule), PrismaModule],
   controllers: [ProjectsController],
   providers: [
     ProjectsService, 
