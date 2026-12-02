@@ -1,4 +1,9 @@
-import { forwardRef, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Project } from './projects.type.js';
 import { PROJECTS_STORE } from './projects.tokens.js';
 import { TodosService } from '../todos/todos.service.js';
@@ -9,64 +14,71 @@ type Ref<T> = T;
 
 @Injectable()
 export class ProjectsService {
-    constructor(
-        @Inject(PROJECTS_STORE) 
-        private readonly projects: Map<string, Project>,
-        private readonly prisma: PrismaService,
-        @Inject(forwardRef(() => TodosService)) 
-        private readonly todosService: Ref<TodosService>
-    ) {}
-    private nextId = 1;
+  constructor(
+    @Inject(PROJECTS_STORE)
+    private readonly projects: Map<string, Project>,
+    private readonly prisma: PrismaService,
+    @Inject(forwardRef(() => TodosService))
+    private readonly todosService: Ref<TodosService>,
+  ) {}
+  private nextId = 1;
 
-    create(input: { name: string; description?: string; ownerId: string }): Project {
-        const project: Project = {
-            id: String(this.nextId++),
-            name: input.name,
-            description: input.description ?? null,
-            ownerId: input.ownerId,
-            createdAt: new Date(),
-        };
+  create(input: {
+    name: string;
+    description?: string;
+    ownerId: string;
+  }): Project {
+    const project: Project = {
+      id: String(this.nextId++),
+      name: input.name,
+      description: input.description ?? null,
+      ownerId: input.ownerId,
+      createdAt: new Date(),
+    };
 
-        this.projects.set(project.id, project);
+    this.projects.set(project.id, project);
 
-        return project;
+    return project;
+  }
+
+  findOne(id: string): Project {
+    const project: Project | undefined = this.projects.get(id);
+
+    if (project === undefined) {
+      throw new NotFoundException('project not found');
     }
 
-    findOne(id: string): Project {
-        const project: Project | undefined = this.projects.get(id);
+    return project;
+  }
 
-        if (project === undefined) {
-            throw new NotFoundException("project not found");
-        }
+  findAll(): Promise<Project[]> {
+    return this.prisma.project.findMany();
+  }
 
-        return project;
+  update(
+    id: string,
+    input: { name?: string; description?: string | null },
+  ): Project {
+    const project: Project = this.findOne(id);
+
+    if (input.name !== undefined) {
+      project.name = input.name;
     }
 
-    findAll(): Promise<Project[]> {
-        return this.prisma.project.findMany();
+    if (input.description !== undefined) {
+      project.description = input.description;
     }
 
-    update(id: string, input: { name?: string; description?: string | null }): Project {
-        const project: Project = this.findOne(id);
+    return project;
+  }
 
-        if (input.name !== undefined) {
-            project.name = input.name;
-        }
+  remove(id: string) {
+    const todos: Todo[] = this.todosService.findByProject(id);
 
-        if (input.description !== undefined) {
-            project.description = input.description;
-        }
+    todos.forEach((todo) => {
+      this.todosService.remove(todo.id);
+    });
 
-        return project;
-    }
-
-    remove(id: string) {
-        const todos: Todo[] = this.todosService.findByProject(id);
-
-        todos.forEach((todo) => {
-            this.todosService.remove(todo.id);
-        });
-
-        this.projects.delete(id);
-    }
+    this.projects.delete(id);
+  }
 }

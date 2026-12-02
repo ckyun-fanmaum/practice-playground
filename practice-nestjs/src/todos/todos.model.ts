@@ -1,28 +1,28 @@
-import { Field, ID, ObjectType } from "@nestjs/graphql";
+import { Field, ID, ObjectType } from '@nestjs/graphql';
 
 @ObjectType()
 export class TodoModel {
-    @Field(() => ID)
-    id: string;
+  @Field(() => ID)
+  id: string;
 
-    @Field()
-    projectId: string;
+  @Field()
+  projectId: string;
 
-    @Field()
-    title: string;
+  @Field()
+  title: string;
 
-    @Field({ nullable: true})
-    description?: string;
+  @Field({ nullable: true })
+  description?: string;
 
-    @Field()
-    assigneeId: string;
+  @Field()
+  assigneeId: string;
 
-    @Field()
-    completed: boolean;
+  @Field()
+  completed: boolean;
 
-    @Field()
-    createdAt: Date;
+  @Field()
+  createdAt: Date;
 
-    @Field()
-    updatedAt: Date;
+  @Field()
+  updatedAt: Date;
 }

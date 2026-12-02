@@ -1,4 +1,9 @@
-import { MiddlewareConsumer, Module, NestModule, Request } from '@nestjs/common';
+import {
+  MiddlewareConsumer,
+  Module,
+  NestModule,
+  Request,
+} from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { ProjectsModule } from './projects/projects.module.js';
@@ -19,34 +24,37 @@ import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
   imports: [
-    ProjectsModule, 
+    ProjectsModule,
     TodosModule,
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
       autoSchemaFile: true,
-      context: ({ req, res }: { req: Request, res: Response }) => ({ req, res }),
+      context: ({ req, res }: { req: Request; res: Response }) => ({
+        req,
+        res,
+      }),
     }),
-    PrismaModule
+    PrismaModule,
   ],
   controllers: [AppController],
   providers: [
-    AppService, 
+    AppService,
     {
       provide: APP_INTERCEPTOR,
-      useClass: RequestTimingInterceptor
+      useClass: RequestTimingInterceptor,
     },
     {
       provide: APP_FILTER,
-      useClass: HttpExceptionFilter
+      useClass: HttpExceptionFilter,
     },
     AppResolver,
-    MockDataSeeder
+    MockDataSeeder,
   ],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
     consumer
-    .apply(LoggerMiddleware)
-    .forRoutes(ProjectsController, TodosController, TodoController)
+      .apply(LoggerMiddleware)
+      .forRoutes(ProjectsController, TodosController, TodoController);
   }
 }

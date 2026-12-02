@@ -12,14 +12,14 @@ import { RequestScopeProbe } from '../common/providers/request-scope-probe.servi
   imports: [forwardRef(() => ProjectsModule)],
   controllers: [TodosController, TodoController],
   providers: [
-    TodosService, 
+    TodosService,
     UserIdGuard,
     {
       provide: TODOS_STORE,
-      useValue: new Map<string, Todo>()
+      useValue: new Map<string, Todo>(),
     },
-    RequestScopeProbe
+    RequestScopeProbe,
   ],
-  exports: [TodosService]
+  exports: [TodosService],
 })
 export class TodosModule {}

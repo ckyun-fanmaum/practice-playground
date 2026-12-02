@@ -6,21 +6,19 @@ import { NonEmptyStringPipe } from '../common/pipes/non-empty-string/non-empty-s
 @UseGuards(UserIdGuard)
 @Controller('projects/:projectId/todos')
 export class TodosController {
-    constructor(private readonly todosService: TodosService) {}
+  constructor(private readonly todosService: TodosService) {}
 
-    @Post()
-    create(
-        @Param('projectId') projectId: string,
-        @Body('title', NonEmptyStringPipe) title: string,
-        @Body() body: { title: string; description?: string, assigneeId: string; },
-    ) {
-        return this.todosService.create({projectId, ...body, title});
-    }
+  @Post()
+  create(
+    @Param('projectId') projectId: string,
+    @Body('title', NonEmptyStringPipe) title: string,
+    @Body() body: { title: string; description?: string; assigneeId: string },
+  ) {
+    return this.todosService.create({ projectId, ...body, title });
+  }
 
-    @Get()
-    findByProject(
-        @Param('projectId') projectId: string
-    ) {
-        return this.todosService.findByProject(projectId);
-    }
+  @Get()
+  findByProject(@Param('projectId') projectId: string) {
+    return this.todosService.findByProject(projectId);
+  }
 }

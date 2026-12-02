@@ -13,7 +13,7 @@ import { PrismaModule } from '../prisma/prisma.module.js';
   imports: [forwardRef(() => TodosModule), PrismaModule],
   controllers: [ProjectsController],
   providers: [
-    ProjectsService, 
+    ProjectsService,
     ProjectResolver,
     UserIdGuard,
     {
